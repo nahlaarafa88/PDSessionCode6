@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Alert</title>
+    <style>
+        :root {
+            --primary-color: #00ff41;
+            --alert-color: #ff003c;
+            --bg-color: #050505;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid var(--primary-color);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            max-width: 80%;
+            display: none;
+        }
+
+        .alert-mode {
+            border-color: var(--alert-color);
+            box-shadow: 0 0 30px rgba(255, 0, 60, 0.5);
+            color: var(--alert-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.02); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #boot-screen {
+            z-index: 20;
+            background: black;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 20px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background: var(--primary-color);
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="boot-screen">
+        <div id="log"></div>
+        <span class="cursor"></span>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="main-alert" class="overlay">
+        <h1 class="glitch" data-text="You Have Been Hacked">You Have Been Hacked</h1>
+        <p style="font-size: 1.2rem;">CONNECTION ESTABLISHED: [UNAUTHORIZED_USER_ID_772]</p>
+        <div style="margin: 20px 0; border-top: 1px solid currentColor; padding-top: 10px;">
+            <p>ENCRYPTING LOCAL FILES... 42%</p>
+            <p>UPLOADING METADATA TO EXTERNAL SERVER: 192.168.1.XXX</p>
+        </div>
+        <p style="font-weight: bold;">YOU ARE BEING WATCHED.</p>
+    </div>
+
+    <script>
+        const logContainer = document.getElementById('log');
+        const bootScreen = document.getElementById('boot-screen');
+        const mainAlert = document.getElementById('main-alert');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const logs = [
+            "Initializing kernel...",
+            "Loading system drivers...",
+            "Connecting to remote node 172.21.0.4...",
+            "Checking encryption keys...",
+            "ACCESS DENIED.",
+            "Retrying unauthorized bypass...",
+            "CRITICAL EXCEPTION: Buffer Overflow detected.",
+            "Attempting to stabilize system memory...",
+            "TRAP DOOR DETECTED.",
+            "Remote Shell established...",
+            "Injecting payload into system.exe...",
+            "Cleaning logs...",
+            "Success."
+        ];
+
+        // Boot sequence simulation
+        let logIndex = 0;
+        function typeLog() {
+            if (logIndex < logs.length) {
+                const p = document.createElement('p');
+                p.textContent = `> ${logs[logIndex]}`;
+                logContainer.appendChild(p);
+                logIndex++;
+                setTimeout(typeLog, Math.random() * 400 + 100);
+            } else {
+                setTimeout(initHackerScreen, 1000);
+            }
+        }
+
+        // Matrix Rain Effect
+        let columns;
+        const fontSize = 16;
+        let drops;
+
+        function setupMatrix() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            columns = canvas.width / fontSize;
+            drops = Array(Math.floor(columns)).fill(1);
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = mainAlert.classList.contains('alert-mode') ? '#ff003c' : '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = String.fromCharCode(Math.random() * 128);
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        function initHackerScreen() {
+            bootScreen.classList.add('hidden');
+            mainAlert.style.display = 'block';
+            
+            // Transition to red "Hacked" mode after 3 seconds
+            setTimeout(() => {
+                mainAlert.classList.add('alert-mode');
+            }, 2500);
+
+            setupMatrix();
+            setInterval(drawMatrix, 35);
+        }
+
+        window.addEventListener('resize', setupMatrix);
+        
+        // Start sequence
+        window.onload = typeLog;
+    </script>
+</body>
+</html>
